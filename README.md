@@ -81,6 +81,8 @@ Respons berisi `data` dan `pagination` (`page`, `limit`, `total`, `totalPages`).
 
 Pakai `Dockerfile` di root, port `9001` (HTTP). Isi variabel `DB_*`, `IMAGEKIT_PRIVATE_KEY`, dan `JWT_SECRET_KEY` di hosting. Server tidak bisa mulai tanpa `IMAGEKIT_PRIVATE_KEY`.
 
+Untuk Render, pilih **New → Blueprint** lalu repo ini. Konfigurasinya diambil dari `render.yaml`, dan `JWT_SECRET_KEY` dibuat otomatis.
+
 ## Pengembangan
 
 - `npm test` menjalankan tes.
