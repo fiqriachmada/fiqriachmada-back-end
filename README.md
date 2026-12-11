@@ -77,6 +77,10 @@ Contoh: `/api/public/project?page=1&limit=5&title=web&sortBy=updatedAt&order=des
 
 Respons berisi `data` dan `pagination` (`page`, `limit`, `total`, `totalPages`).
 
+## Deploy
+
+Pakai `Dockerfile` di root, port `9001` (HTTP). Isi variabel `DB_*`, `IMAGEKIT_PRIVATE_KEY`, dan `JWT_SECRET_KEY` di hosting. Server tidak bisa mulai tanpa `IMAGEKIT_PRIVATE_KEY`.
+
 ## Pengembangan
 
 - `npm test` menjalankan tes.

@@ -10,6 +10,9 @@ var apiRouter = require("./routes/api");
 
 var app = express();
 
+// The host ends HTTPS at its proxy, this keeps the URLs on the pages as https
+app.set("trust proxy", 1);
+
 // view engine setup
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
