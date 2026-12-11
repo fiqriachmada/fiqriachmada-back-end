@@ -25,10 +25,10 @@
       <section class="table-container">
         <table class="table">
           <thead>
-            <tr><th>Method</th><th>Path</th><th>Akses</th><th>Test</th></tr>
+            <tr><th>Method</th><th>Path</th><th>Akses</th><th>Dibuat</th><th>Terakhir diubah</th><th>Test</th></tr>
           </thead>
           <tbody>
-            <% for (const { method, path, isProtected, canTest } of routes) { %>
+            <% for (const { method, path, isProtected, canTest, createdAt, updatedAt } of routes) { %>
             <tr>
               <td><span class="badge" data-variant="<%= method === "GET" ? "secondary" : "primary" %>"><%= method %></span></td>
               <td>
@@ -41,6 +41,8 @@
                 <% } %>
               </td>
               <td><%= isProtected ? "super_admin, pakai token" : "Siapa saja" %></td>
+              <td><time datetime="<%= createdAt %>"><%= createdAt %></time></td>
+              <td><time datetime="<%= updatedAt %>"><%= updatedAt %></time></td>
               <td>
                 <% if (canTest) { %>
                 <button type="button" class="btn" data-variant="outline" data-size="sm" data-method="<%= method %>" data-path="<%= path %>" aria-label="Test <%= method %> <%= path %>">Test</button>
@@ -53,6 +55,31 @@
           </tbody>
         </table>
       </section>
+    </div>
+
+    <div class="card">
+      <header>
+        <h2>Data</h2>
+        <p>Data publik. Klik judul kolom untuk mengurutkan, atau ketik di bawahnya untuk mencari.</p>
+        <div class="card-action">
+          <select class="select" id="data-resource" aria-label="Jenis data" autocomplete="off">
+            <option value="work">Work</option>
+            <option value="project">Project</option>
+            <option value="blog">Blog</option>
+          </select>
+        </div>
+      </header>
+      <section class="table-container">
+        <table class="table" id="data-table">
+          <thead><tr id="data-head"></tr></thead>
+          <tbody id="data-rows"></tbody>
+        </table>
+      </section>
+      <footer class="pagination">
+        <span id="data-info" role="status"></span>
+        <button type="button" class="btn" data-variant="outline" data-size="sm" id="data-previous">Sebelumnya</button>
+        <button type="button" class="btn" data-variant="outline" data-size="sm" id="data-next">Berikutnya</button>
+      </footer>
     </div>
 
     <div class="card" id="coba">
@@ -91,7 +118,8 @@
         <h2>Cara akses</h2>
       </header>
       <section>
-        <p><strong>Route GET:</strong> buka langsung di browser. Ganti <code>:id</code> dengan ID work.</p>
+        <p><strong>Route GET:</strong> buka langsung di browser. Ganti <code>:id</code> dengan ID aslinya.</p>
+        <p><strong>Paginasi, cari, dan urut:</strong> tambahkan <code>page</code>, <code>limit</code> (maksimal 100), <code>sortBy</code>, <code>order</code> (<code>asc</code> atau <code>desc</code>), dan nama kolom yang dicari. Contoh: <code>/api/public/project?page=1&amp;limit=5&amp;title=web&amp;sortBy=updatedAt&amp;order=desc</code></p>
         <p><strong>Route admin:</strong> login dulu, lalu kirim <code>data.token</code> dari responsnya di header <code>Authorization</code>. Token berlaku 1 jam.</p>
         <pre>curl -X POST <%= baseUrl %>/api/public/user/login -H "Content-Type: application/json" -d '{"username":"...","password":"..."}'
 
@@ -102,6 +130,7 @@ curl -X POST <%= baseUrl %>/api/protected/work/list -H "Authorization: Bearer ..
       </section>
     </div>
 
+    <script type="module" src="/javascripts/data.js"></script>
     <script src="/vendor/monaco/vs/loader.js"></script>
     <script src="/javascripts/home.js"></script>
   </body>

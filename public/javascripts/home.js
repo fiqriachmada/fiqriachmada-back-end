@@ -69,9 +69,9 @@ require(["vs/editor/editor.main"], () => {
     const url = path.value;
     const payload = body.getValue();
 
-    if (url.includes(":id")) return showResult("Ganti :id dengan ID work dulu.");
-    // Only the :id part may change, other routes are closed for testing
-    if (!new RegExp(`^${route.replace(":id", "[^/?#]+")}$`).test(url)) {
+    if (url.includes(":id")) return showResult("Ganti :id dengan ID asli dulu.");
+    // Only the :id part and the query may change, other routes are closed for testing
+    if (!new RegExp(`^${route.replace(":id", "[^/?#]+")}(\\?.*)?$`).test(url)) {
       return showResult(`Path harus sesuai route yang dipilih: ${route}`);
     }
 

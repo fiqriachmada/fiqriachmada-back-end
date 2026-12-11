@@ -1,3 +1,5 @@
+const routeDates = require("./routeDates.json");
+
 // Protected routes are closed for testing on the home page unless listed here
 const testableProtected = [
   "/api/protected/work/list",
@@ -23,6 +25,8 @@ function listRoutes() {
           method: Object.keys(route.methods)[0].toUpperCase(),
           path,
           isProtected,
+          // The last handler is the controller, its name is the key in routeDates.json
+          ...routeDates[route.stack.at(-1).name],
           canTest: !isProtected || testableProtected.includes(path),
         };
       })

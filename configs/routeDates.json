@@ -1,0 +1,50 @@
+{
+  "addUserController": {
+    "createdAt": "2024-06-11T14:11:13.000Z",
+    "updatedAt": "2026-12-11T03:32:48.000Z"
+  },
+  "addWorkController": {
+    "createdAt": "2024-06-04T10:57:55.000Z",
+    "updatedAt": "2026-12-11T03:32:48.000Z"
+  },
+  "deleteWorkByIdController": {
+    "createdAt": "2024-06-04T10:57:55.000Z",
+    "updatedAt": "2026-12-11T03:32:48.000Z"
+  },
+  "getAllBlogController": {
+    "createdAt": "2026-12-11T03:50:12.128Z",
+    "updatedAt": "2026-12-11T03:50:12.128Z"
+  },
+  "getAllProjectController": {
+    "createdAt": "2026-12-11T03:50:12.128Z",
+    "updatedAt": "2026-12-11T03:50:12.128Z"
+  },
+  "getAllWorkController": {
+    "createdAt": "2024-06-04T10:57:55.000Z",
+    "updatedAt": "2026-12-11T03:50:12.128Z"
+  },
+  "getBlogByIdController": {
+    "createdAt": "2026-12-11T03:50:12.128Z",
+    "updatedAt": "2026-12-11T03:50:12.128Z"
+  },
+  "getProjectByIdController": {
+    "createdAt": "2026-12-11T03:50:12.128Z",
+    "updatedAt": "2026-12-11T03:50:12.128Z"
+  },
+  "getWorkByIdController": {
+    "createdAt": "2024-06-04T10:57:55.000Z",
+    "updatedAt": "2026-12-11T03:32:48.000Z"
+  },
+  "home": {
+    "createdAt": "2024-06-03T07:46:54.000Z",
+    "updatedAt": "2026-12-11T03:50:12.128Z"
+  },
+  "loginUserController": {
+    "createdAt": "2024-06-11T14:11:13.000Z",
+    "updatedAt": "2026-12-11T03:44:31.000Z"
+  },
+  "updateWorkByIdController": {
+    "createdAt": "2024-06-04T10:57:55.000Z",
+    "updatedAt": "2026-12-11T03:32:48.000Z"
+  }
+}
