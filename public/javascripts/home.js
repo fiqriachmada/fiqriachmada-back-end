@@ -75,20 +75,22 @@ require(["vs/editor/editor.main"], () => {
     form.requestSubmit();
   };
 
-  document.querySelectorAll("[data-method]").forEach((trigger) =>
-    trigger.addEventListener("click", () => {
-      method = trigger.dataset.method;
-      route = trigger.dataset.path;
-      path.value = route;
-      tokenField.hidden = !route.startsWith("/api/protected/");
-      bodyField.hidden = route !== "/api/public/user/login";
-      body.setValue(bodyField.hidden ? "" : emptyLogin);
-      submitButton.textContent = `Kirim ${method}`;
-      showResult("");
-      card.scrollIntoView();
-      sendIfReady();
-    })
-  );
+  // One listener on the document, because rows on other table pages are not in it yet
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-method]");
+    if (!trigger) return;
+
+    method = trigger.dataset.method;
+    route = trigger.dataset.path;
+    path.value = route;
+    tokenField.hidden = !route.startsWith("/api/protected/");
+    bodyField.hidden = route !== "/api/public/user/login";
+    body.setValue(bodyField.hidden ? "" : emptyLogin);
+    submitButton.textContent = `Kirim ${method}`;
+    showResult("");
+    card.scrollIntoView();
+    sendIfReady();
+  });
 
   token.addEventListener("input", () =>
     token.value ? showSession("Token manual", "secondary") : showSession("Belum login", "outline")

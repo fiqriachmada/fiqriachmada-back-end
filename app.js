@@ -29,6 +29,12 @@ app.use(
   express.static(path.join(__dirname, "node_modules/basecoat-css/dist"))
 );
 app.use(
+  "/vendor/font",
+  express.static(
+    path.join(__dirname, "node_modules/@fontsource-variable/plus-jakarta-sans")
+  )
+);
+app.use(
   "/vendor/monaco",
   express.static(path.join(__dirname, "node_modules/monaco-editor/min"))
 );

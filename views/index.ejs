@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= title %></title>
     <link rel="stylesheet" href="/vendor/basecoat/basecoat.cdn.min.css">
+    <link rel="stylesheet" href="/vendor/font/index.css">
     <link rel="stylesheet" href="/stylesheets/style.css">
     <script src="/javascripts/theme.js"></script>
   </head>
@@ -21,13 +22,14 @@
     <div class="card">
       <header>
         <h2>Route</h2>
+        <p>Klik judul kolom untuk mengurutkan, atau pakai isian di bawahnya untuk memfilter.</p>
       </header>
       <section class="table-container">
         <table class="table">
-          <thead>
-            <tr><th>Method</th><th>Path</th><th>Akses</th><th>Dibuat</th><th>Terakhir diubah</th><th>Test</th></tr>
+          <thead class="filter-head">
+            <tr id="route-head"><th>Method</th><th>Path</th><th>Akses</th><th>Dibuat</th><th>Terakhir diubah</th><th>Test</th></tr>
           </thead>
-          <tbody>
+          <tbody id="route-rows">
             <% for (const { method, path, isProtected, canTest, createdAt, updatedAt } of routes) { %>
             <tr>
               <td><span class="badge" data-variant="<%= method === "GET" ? "secondary" : "primary" %>"><%= method %></span></td>
@@ -55,6 +57,18 @@
           </tbody>
         </table>
       </section>
+      <footer class="pagination">
+        <span id="route-info" role="status"></span>
+        <label class="per-page">Per halaman
+          <select class="select" id="route-limit" autocomplete="off">
+            <option>5</option>
+            <option selected>10</option>
+            <option>25</option>
+          </select>
+        </label>
+        <button type="button" class="btn" data-variant="outline" data-size="sm" id="route-previous">Sebelumnya</button>
+        <button type="button" class="btn" data-variant="outline" data-size="sm" id="route-next">Berikutnya</button>
+      </footer>
     </div>
 
     <div class="card">
@@ -71,12 +85,19 @@
       </header>
       <section class="table-container">
         <table class="table" id="data-table">
-          <thead><tr id="data-head"></tr></thead>
+          <thead class="filter-head"><tr id="data-head"></tr></thead>
           <tbody id="data-rows"></tbody>
         </table>
       </section>
       <footer class="pagination">
         <span id="data-info" role="status"></span>
+        <label class="per-page">Per halaman
+          <select class="select" id="data-limit" autocomplete="off">
+            <option selected>5</option>
+            <option>10</option>
+            <option>25</option>
+          </select>
+        </label>
         <button type="button" class="btn" data-variant="outline" data-size="sm" id="data-previous">Sebelumnya</button>
         <button type="button" class="btn" data-variant="outline" data-size="sm" id="data-next">Berikutnya</button>
       </footer>
@@ -130,6 +151,7 @@ curl -X POST <%= baseUrl %>/api/protected/work/list -H "Authorization: Bearer ..
       </section>
     </div>
 
+    <script type="module" src="/javascripts/routes.js"></script>
     <script type="module" src="/javascripts/data.js"></script>
     <script src="/vendor/monaco/vs/loader.js"></script>
     <script src="/javascripts/home.js"></script>

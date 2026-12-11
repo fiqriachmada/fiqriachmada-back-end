@@ -10,6 +10,7 @@
     "route-dates": "node scripts/updateRouteDates.js"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@imagekit/nodejs": "^7.15.0",
     "basecoat-css": "^1.4.5",
     "bcrypt": "^6.0.0",

@@ -1,4 +1,8 @@
 /* Layout only, components come from Basecoat (shadcn/ui styles) */
+:root {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
   max-width: 1100px;
   margin: 0 auto;
@@ -56,17 +60,26 @@ p a {
   height: 320px;
 }
 
-#data-head th {
+.filter-head th {
   height: auto;
   padding-block: 8px;
   vertical-align: top;
 }
 
-#data-head .btn {
+.filter-head .btn {
   margin-left: -10px;
 }
 
-#data-head .input {
+.filter-head .select {
+  display: block;
+  margin-top: 4px;
+}
+
+.filter-head .plain {
+  padding-top: 14px;
+}
+
+.filter-head .input {
   display: block;
   min-width: 140px;
   margin-top: 4px;
@@ -79,9 +92,17 @@ p a {
 }
 
 .pagination {
+  flex-wrap: wrap;
   gap: 8px;
 }
 
+.per-page {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#route-info,
 #data-info {
   margin-right: auto;
 }
