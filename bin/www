@@ -83,4 +83,21 @@ function onListening() {
   var addr = server.address();
   var bind = typeof addr === "string" ? "pipe " + addr : "port " + addr.port;
   debug("Listening on " + bind);
+
+  if (typeof addr === "string") return;
+  // shortcut: manual list because Express 5 does not expose mount paths, update it when routes change
+  const routes = [
+    ["GET", "/"],
+    ["GET", "/users"],
+    ["POST", "/api/user/login"],
+    ["POST", "/api/user"],
+    ["GET", "/api/work"],
+    ["GET", "/api/work/:id"],
+    ["POST", "/api/work"],
+    ["PUT", "/api/work/:id"],
+    ["DELETE", "/api/work/:id"],
+  ];
+  routes.forEach(([method, path]) =>
+    console.log(`[${method}] - http://localhost:${addr.port}${path}`)
+  );
 }
