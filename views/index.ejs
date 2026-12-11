@@ -4,41 +4,105 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= title %></title>
+    <link rel="stylesheet" href="/vendor/basecoat/basecoat.cdn.min.css">
     <link rel="stylesheet" href="/stylesheets/style.css">
+    <script src="/javascripts/theme.js"></script>
   </head>
   <body>
-    <h1><%= title %></h1>
+    <div class="page-header">
+      <h1><%= title %></h1>
+      <select class="select" id="tema" aria-label="Tema">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </div>
 
-    <h2>Route</h2>
-    <table>
-      <thead>
-        <tr><th>Method</th><th>Path</th><th>Akses</th></tr>
-      </thead>
-      <tbody>
-        <% for (const { method, path, isProtected } of routes) { %>
-        <tr>
-          <td><%= method %></td>
-          <td>
-            <% if (method === "GET" && !path.includes(":")) { %>
-            <a href="<%= path %>"><%= path %></a>
-            <% } else { %>
-            <%= path %>
+    <div class="card">
+      <header>
+        <h2>Route</h2>
+      </header>
+      <section class="table-container">
+        <table class="table">
+          <thead>
+            <tr><th>Method</th><th>Path</th><th>Akses</th><th>Test</th></tr>
+          </thead>
+          <tbody>
+            <% for (const { method, path, isProtected, canTest } of routes) { %>
+            <tr>
+              <td><span class="badge" data-variant="<%= method === "GET" ? "secondary" : "primary" %>"><%= method %></span></td>
+              <td>
+                <% if (method === "GET" && !path.includes(":")) { %>
+                <a href="<%= path %>"><%= path %></a>
+                <% } else if (!canTest) { %>
+                <%= path %>
+                <% } else { %>
+                <a href="#coba" data-method="<%= method %>" data-path="<%= path %>"><%= path %></a>
+                <% } %>
+              </td>
+              <td><%= isProtected ? "super_admin, pakai token" : "Siapa saja" %></td>
+              <td>
+                <% if (canTest) { %>
+                <button type="button" class="btn" data-variant="outline" data-size="sm" data-method="<%= method %>" data-path="<%= path %>" aria-label="Test <%= method %> <%= path %>">Test</button>
+                <% } else { %>
+                <span class="badge" data-variant="outline">Ditutup</span>
+                <% } %>
+              </td>
+            </tr>
             <% } %>
-          </td>
-          <td><%= isProtected ? "Admin, pakai token" : "Siapa saja" %></td>
-        </tr>
-        <% } %>
-      </tbody>
-    </table>
+          </tbody>
+        </table>
+      </section>
+    </div>
 
-    <h2>Cara akses</h2>
-    <p><strong>Route GET:</strong> buka langsung di browser. Ganti <code>:id</code> dengan ID work.</p>
-    <p><strong>Route admin:</strong> login dulu, lalu kirim <code>data.token</code> dari responsnya di header <code>Authorization</code>. Token berlaku 1 jam.</p>
-    <pre>curl -X POST <%= baseUrl %>/api/public/user/login -H "Content-Type: application/json" -d '{"username":"...","password":"..."}'
+    <div class="card" id="coba">
+      <header>
+        <h2>Coba route</h2>
+        <p>Klik <strong>Test</strong> di tabel, lengkapi datanya, lalu kirim. Untuk route admin, login dulu lewat <code>/api/public/user/login</code> supaya tokennya terisi otomatis, atau tempel token sendiri.</p>
+        <div class="card-action"><span class="badge" data-variant="outline" id="sesi" role="status">Belum login</span></div>
+      </header>
+      <section>
+        <form>
+          <div class="field">
+            <label for="path">Path</label>
+            <input type="text" id="path" name="path" value="/api/public/work" required>
+          </div>
+          <div class="field" id="token-field" hidden>
+            <label for="token">Token</label>
+            <input type="password" id="token" autocomplete="off" placeholder="Tempel token, dengan atau tanpa Bearer">
+          </div>
+          <div class="field" id="body-field" hidden>
+            <span class="label">Body (JSON)</span>
+            <div class="editor" id="body"></div>
+          </div>
+          <div class="field">
+            <button class="btn">Kirim GET</button>
+          </div>
+        </form>
+        <div class="field">
+          <span class="label">Hasil <span class="badge" id="status" role="status" hidden></span></span>
+          <div class="editor" id="hasil"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="card">
+      <header>
+        <h2>Cara akses</h2>
+      </header>
+      <section>
+        <p><strong>Route GET:</strong> buka langsung di browser. Ganti <code>:id</code> dengan ID work.</p>
+        <p><strong>Route admin:</strong> login dulu, lalu kirim <code>data.token</code> dari responsnya di header <code>Authorization</code>. Token berlaku 1 jam.</p>
+        <pre>curl -X POST <%= baseUrl %>/api/public/user/login -H "Content-Type: application/json" -d '{"username":"...","password":"..."}'
 
 curl -X POST <%= baseUrl %>/api/protected/work/list -H "Authorization: Bearer ..."</pre>
-    <p><strong>Isi work:</strong> <code>name</code> (wajib), <code>position</code>, <code>workStatusId</code>, <code>description</code>, <code>url</code>, <code>startDate</code>, <code>endDate</code>, <code>isActive</code>, <code>sortOrder</code>, <code>isShow</code>, <code>image</code>.</p>
-    <p><strong>Isi user:</strong> <code>username</code>, <code>email</code>, <code>password</code> (ketiganya wajib), <code>image</code>.</p>
-    <p>Kirim sebagai JSON, atau <code>multipart/form-data</code> kalau ada <code>image</code>.</p>
+        <p><strong>Isi work:</strong> <code>name</code> (wajib), <code>position</code>, <code>workStatusId</code>, <code>description</code>, <code>url</code>, <code>startDate</code>, <code>endDate</code>, <code>isActive</code>, <code>sortOrder</code>, <code>isShow</code>, <code>image</code>.</p>
+        <p><strong>Isi user:</strong> <code>username</code>, <code>email</code>, <code>password</code> (ketiganya wajib), <code>image</code>.</p>
+        <p>Kirim sebagai JSON, atau <code>multipart/form-data</code> kalau ada <code>image</code>.</p>
+      </section>
+    </div>
+
+    <script src="/vendor/monaco/vs/loader.js"></script>
+    <script src="/javascripts/home.js"></script>
   </body>
 </html>

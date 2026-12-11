@@ -1,3 +1,9 @@
+// Protected routes are closed for testing on the home page unless listed here
+const testableProtected = [
+  "/api/protected/work/list",
+  "/api/protected/work/detail/:id",
+];
+
 // Required inside the function because routes/index.js uses this file too
 function listRoutes() {
   const routers = {
@@ -9,11 +15,17 @@ function listRoutes() {
   return Object.entries(routers).flatMap(([prefix, router]) =>
     router.stack
       .filter((layer) => layer.route)
-      .map(({ route }) => ({
-        method: Object.keys(route.methods)[0].toUpperCase(),
-        path: prefix + route.path,
-        isProtected: prefix === "/api/protected",
-      }))
+      .map(({ route }) => {
+        const path = prefix + route.path;
+        const isProtected = prefix === "/api/protected";
+
+        return {
+          method: Object.keys(route.methods)[0].toUpperCase(),
+          path,
+          isProtected,
+          canTest: !isProtected || testableProtected.includes(path),
+        };
+      })
   );
 }
 

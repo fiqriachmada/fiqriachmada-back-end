@@ -24,6 +24,14 @@ app.use((req, res, next) => {
 });
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
+app.use(
+  "/vendor/basecoat",
+  express.static(path.join(__dirname, "node_modules/basecoat-css/dist"))
+);
+app.use(
+  "/vendor/monaco",
+  express.static(path.join(__dirname, "node_modules/monaco-editor/min"))
+);
 
 app.use("/", indexRouter);
 app.use("/api", apiRouter);
@@ -38,6 +46,8 @@ app.use(function (err, req, res, next) {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get("env") === "development" ? err : {};
+
+  res.locals.homeUrl = `${req.protocol}://${req.get("host")}/`;
 
   // render the error page
   res.status(err.status || 500);

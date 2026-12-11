@@ -16,9 +16,9 @@ const loginUserController = async (req, res) => {
       .status(400)
       .json({ message: "Username or email, and password are required" });
   } else if (username) {
-    user = await usersModel.findOne({ where: { username } });
+    user = await usersModel.findOne({ where: { username }, include: "userType" });
   } else if (email) {
-    user = await usersModel.findOne({ where: { email } });
+    user = await usersModel.findOne({ where: { email }, include: "userType" });
   }
 
   // OAuth users have no password
@@ -49,6 +49,7 @@ const loginUserController = async (req, res) => {
         id: user.id,
         username: user.username,
         email: user.email,
+        role: user.userType && user.userType.code,
         token: "Bearer " + token,
       },
     };
