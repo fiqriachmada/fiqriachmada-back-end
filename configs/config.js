@@ -1,5 +1,5 @@
 const fs = require("fs");
-const dotenv = require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 module.exports = {
   development: {
@@ -9,9 +9,7 @@ module.exports = {
     url: process.env.DB_URL,
     host: process.env.DB_HOST,
     dialect: "mysql",
-    imageKitPublicKey: process.env.IMAGEKIT_PUBLIC_KEY,
     imageKitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
-    imageKitUrl: process.env.IMAGEKIT_URL,
     ssl: {
       // ca: fs.readFileSync(__dirname + "/mysql-ca-main.crt"),
 
@@ -26,9 +24,7 @@ module.exports = {
     url: process.env.DB_URL,
     host: process.env.DB_HOST,
     dialect: "mysql",
-    imageKitPublicKey: process.env.IMAGEKIT_PUBLIC_KEY,
     imageKitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
-    imageKitUrl: process.env.IMAGEKIT_URL,
     ssl: {
       // ca: fs.readFileSync(__dirname + "/mysql-ca-main.crt"),
 
@@ -44,9 +40,7 @@ module.exports = {
     host: process.env.DB_HOST,
     dialect: "mysql",
 
-    imageKitPublicKey: process.env.IMAGEKIT_PUBLIC_KEY,
     imageKitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
-    imageKitUrl: process.env.IMAGEKIT_URL,
     dialectOptions: {
       ssl: {
         require: false,

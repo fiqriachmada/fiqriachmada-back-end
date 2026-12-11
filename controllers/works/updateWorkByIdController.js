@@ -42,10 +42,10 @@ const updateWorkByIdController = async (req, res) => {
     if (fileData) {
       // Delete previous image from ImageKit if exists
       previousImage.imageUrl &&
-        (await imageKitApi.deleteFile(previousImage.id));
+        (await imageKitApi.files.delete(previousImage.id));
 
-      const uploadResponse = await imageKitApi.upload({
-        file: fileData.buffer,
+      const uploadResponse = await imageKitApi.files.upload({
+        file: new File([fileData.buffer], fileData.originalname),
         fileName: fileData.originalname,
         folder: "personal-website",
         extensions: [

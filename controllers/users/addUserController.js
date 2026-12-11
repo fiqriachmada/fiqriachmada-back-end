@@ -58,11 +58,15 @@ const addUserController = async (req, res) => {
       message:
         "Password must be at least 8 characters and contain at least one special character",
     });
-  } else if (fileData) {
-    try {
-      const uploadResponse = await imageKitApi.upload({
-        file: fileData.buffer,
-        fileName: req.file.originalname,
+  }
+
+  try {
+    let uploadResponse = { fileId: uuid, url: null };
+
+    if (fileData) {
+      uploadResponse = await imageKitApi.files.upload({
+        file: new File([fileData.buffer], fileData.originalname),
+        fileName: fileData.originalname,
         folder: "personal-website",
         extensions: [
           {
@@ -72,57 +76,26 @@ const addUserController = async (req, res) => {
           },
         ],
       });
+    }
 
-      const users = await usersModel.create({
-        ...data,
-        imageId: uploadResponse.fileId || uuid,
-      });
-      const image = await imagesModel.create({
-        id: uploadResponse.fileId || uuid,
-        workId: users.id,
-        url: uploadResponse.url || "null",
-      });
-      const data = { data: { ...users.dataValues, ...image.dataValues } };
-      const response = {
-        status: 200,
-        message: "success",
-        ...data,
-      };
-      if (!response.data) {
-        res.json({ data: "No Data Found" });
-      } else {
-        res.json(response);
-      }
-    } catch (error) {
-      res.json(error.message || error);
-    }
-  } else {
-    try {
-      const users = await usersModel.create({
-        ...data,
-        imageId: uuid,
-      });
-      const image = await imagesModel.create({
-        id: uuid,
-        workId: users.id || uuid,
-        url: "null",
-      });
-      const responseData = {
-        data: { ...users.dataValues, ...image.dataValues },
-      };
-      const response = {
-        status: 200,
-        message: "success",
-        ...responseData,
-      };
-      if (!response.data) {
-        res.json({ data: "No Data Found" });
-      } else {
-        res.json(response);
-      }
-    } catch (error) {
-      res.status(500).json({ error: "Internal Server Error: " + error });
-    }
+    const users = await usersModel.create({
+      ...data,
+      imageId: uploadResponse.fileId,
+    });
+    const image = await imagesModel.create({
+      id: uploadResponse.fileId,
+      workId: users.id,
+      imageUrl: uploadResponse.url,
+    });
+    const { password: _hash, ...user } = users.dataValues;
+
+    res.json({
+      status: 200,
+      message: "success",
+      data: { ...image.dataValues, ...user },
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Internal Server Error: " + error });
   }
 };
 

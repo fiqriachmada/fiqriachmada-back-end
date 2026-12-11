@@ -3,8 +3,6 @@ const jwt = require("jsonwebtoken");
 
 // dotenv.config()
 
-const secretKey = process.env.SECRET_KEY;
-
 async function authenticateTokenJWT(req, res, next) {
   const authHeader = req.headers["authorization"];
   const token = authHeader && authHeader.split(" ")[1];
@@ -13,7 +11,7 @@ async function authenticateTokenJWT(req, res, next) {
     return res.status(401).json({ message: "User not found" });
   }
 
-  await jwt.verify(token, secretKey, (err, decoded) => {
+  await jwt.verify(token, process.env.JWT_SECRET_KEY, (err, decoded) => {
     if (err) {
       return res.status(403).json({ message: "Invalid User" });
     }

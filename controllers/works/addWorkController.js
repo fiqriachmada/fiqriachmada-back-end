@@ -20,8 +20,8 @@ const addWorkController = async (req, res) => {
 
     if (fileData) {
       // Upload the file if it exists
-      uploadResponse = await imageKitApi.upload({
-        file: fileData.buffer,
+      uploadResponse = await imageKitApi.files.upload({
+        file: new File([fileData.buffer], fileData.originalname),
         fileName: fileData.originalname,
         folder: "personal-website",
         extensions: [

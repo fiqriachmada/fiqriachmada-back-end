@@ -39,7 +39,7 @@ const deleteWorkByIdController = async (req, res) => {
 
     if (image.imageUrl) {
       // Delete the image from ImageKit
-      await imageKitApi.deleteFile(image.id);
+      await imageKitApi.files.delete(image.id);
     }
     // Remove the image record from the database
     await imagesModel.destroy({

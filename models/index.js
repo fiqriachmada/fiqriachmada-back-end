@@ -11,7 +11,7 @@ const basename = path.basename(__filename);
 // const config = require(__dirname + '/../configs/config.js')[env];
 
 // const config = ;
-const dotenv = require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const env = process.env.NODE_ENV || "development";
 const config = require("./../configs/config")[env];
