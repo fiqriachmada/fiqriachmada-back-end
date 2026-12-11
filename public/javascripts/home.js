@@ -43,6 +43,38 @@ require(["vs/editor/editor.main"], () => {
     session.dataset.variant = variant;
   };
 
+  // Sends right away when nothing is left to fill in. Only for reads, so opening
+  // a write route for testing later can never change data with a single click.
+  const sendIfReady = async () => {
+    const clicked = route;
+    if (!bodyField.hidden) {
+      showResult("Isi body dulu, lalu klik Kirim.");
+      return body.focus();
+    }
+    if (!tokenField.hidden && !token.value) {
+      showResult("Login atau tempel token dulu, lalu klik Kirim.");
+      return token.focus({ preventScroll: true });
+    }
+    if (method !== "GET" && !/\/(list|detail\/:id)$/.test(route)) return;
+
+    if (route.includes(":id")) {
+      showResult("Mengambil contoh ID...");
+      const resource = route.split("/")[3];
+      const list = await fetch(`/api/public/${resource}?limit=1`)
+        .then((response) => response.json())
+        .catch(() => null);
+      // Another route was clicked while waiting
+      if (route !== clicked) return;
+      const id = list?.data?.[0]?.id;
+      if (!id) {
+        showResult("Tidak ada contoh ID. Ganti :id sendiri, lalu klik Kirim.");
+        return path.focus({ preventScroll: true });
+      }
+      path.value = route.replace(":id", id);
+    }
+    form.requestSubmit();
+  };
+
   document.querySelectorAll("[data-method]").forEach((trigger) =>
     trigger.addEventListener("click", () => {
       method = trigger.dataset.method;
@@ -54,9 +86,7 @@ require(["vs/editor/editor.main"], () => {
       submitButton.textContent = `Kirim ${method}`;
       showResult("");
       card.scrollIntoView();
-      if (!bodyField.hidden) body.focus();
-      else if (!tokenField.hidden && !token.value) token.focus({ preventScroll: true });
-      else path.focus({ preventScroll: true });
+      sendIfReady();
     })
   );
 
@@ -81,12 +111,14 @@ require(["vs/editor/editor.main"], () => {
       headers.Authorization = `Bearer ${token.value.trim().replace(/^Bearer\s+/i, "")}`;
     }
 
+    const sentRoute = route;
     showResult("Mengirim...");
     try {
       const response = await fetch(url, { method, headers, body: payload || undefined });
       const isJson = response.headers.get("content-type")?.includes("json");
       const data = isJson ? await response.json() : response.statusText;
-      showResult(toJson(data), response.status);
+      // A slow response must not show up under another route
+      if (route === sentRoute) showResult(toJson(data), response.status);
 
       if (data?.data?.token) {
         token.value = data.data.token;
@@ -95,7 +127,7 @@ require(["vs/editor/editor.main"], () => {
         body.setValue(emptyLogin);
       }
     } catch (error) {
-      showResult(`Gagal: ${error.message}`);
+      if (route === sentRoute) showResult(`Gagal: ${error.message}`);
     }
   });
 });
