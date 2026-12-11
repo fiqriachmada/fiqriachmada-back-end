@@ -2,10 +2,21 @@ const imageKitApi = require("../../configs/imageKitApi");
 const db = require("../../models");
 
 const worksModel = db.works;
-const imagesModel = db.images;
+const imagesModel = db.work_images;
 
 const updateWorkByIdController = async (req, res) => {
-  const { name, description, startDate, endDate } = req.body;
+  const {
+    name,
+    position,
+    workStatusId,
+    description,
+    url,
+    startDate,
+    endDate,
+    isActive,
+    sortOrder,
+    isShow,
+  } = req.body;
   const id = req.params.id;
   const fileData = req.file;
 
@@ -33,17 +44,29 @@ const updateWorkByIdController = async (req, res) => {
       });
     }
 
-    // Get previous image if exists
-    const previousImage = await imagesModel.findOne({
-      where: { workId: id },
+    let image = await imagesModel.findOne({
+      where: { id: work.imageId, workId: id },
       transaction,
     });
+    const previousFileId = image && image.imageId;
+
+    await work.update(
+      {
+        name,
+        position,
+        workStatusId,
+        description,
+        url,
+        startDate,
+        endDate,
+        isActive,
+        sortOrder,
+        isShow,
+      },
+      { transaction }
+    );
 
     if (fileData) {
-      // Delete previous image from ImageKit if exists
-      previousImage.imageUrl &&
-        (await imageKitApi.files.delete(previousImage.id));
-
       const uploadResponse = await imageKitApi.files.upload({
         file: new File([fileData.buffer], fileData.originalname),
         fileName: fileData.originalname,
@@ -56,55 +79,33 @@ const updateWorkByIdController = async (req, res) => {
           },
         ],
       });
-      await imagesModel.destroy({
-        where: { id: previousImage.id },
-        transaction,
-      });
-      // Update image entity with new image
-      await imagesModel.upsert(
-        {
-          id: uploadResponse.fileId,
-          workId: id,
-          imageUrl: uploadResponse.url,
-        },
-        { transaction }
-      );
-      await work.update(
-        {
-          name: name,
-          description: description,
-          imageId: uploadResponse.fileId,
-          startDate,
-          endDate,
-        },
-        { transaction }
-      );
-    } else {
-      // Update work entity without new image
-      await work.update(
-        {
-          name: name,
-          description: description,
-          startDate,
-          endDate,
-        },
-        { transaction }
-      );
+      const newImage = {
+        imageUrl: uploadResponse.url,
+        imageId: uploadResponse.fileId,
+      };
+
+      if (image) {
+        await image.update(newImage, { transaction });
+      } else {
+        image = await imagesModel.create(
+          { id: crypto.randomUUID(), workId: id, ...newImage },
+          { transaction }
+        );
+        await work.update({ imageId: image.id }, { transaction });
+      }
+
+      // Delete the old file last, so a failed upload keeps it
+      if (previousFileId) await imageKitApi.files.delete(previousFileId);
     }
 
     await transaction.commit();
-
-    // Get updated image data if exists
-    const updatedImage = fileData
-      ? await imagesModel.findByPk(work.imageId)
-      : previousImage;
 
     res.json({
       status: 200,
       message: "Success",
       data: {
         ...work.dataValues,
-        image: updatedImage ? updatedImage.dataValues : null,
+        image: image ? image.dataValues : null,
       },
     });
   } catch (error) {

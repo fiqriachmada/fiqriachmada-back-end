@@ -3,10 +3,21 @@ const db = require("../../models");
 const crypto = require("crypto");
 
 const worksModel = db.works;
-const imagesModel = db.images;
+const imagesModel = db.work_images;
 
 const addWorkController = async (req, res) => {
-  const { name, description, startDate, endDate } = req.body;
+  const {
+    name,
+    position,
+    workStatusId,
+    description,
+    url,
+    startDate,
+    endDate,
+    isActive,
+    sortOrder,
+    isShow,
+  } = req.body;
   const uuid = crypto.randomUUID();
   const fileData = req.file;
 
@@ -32,30 +43,40 @@ const addWorkController = async (req, res) => {
           },
         ],
       });
-
-      // Create the image entry
-      await imagesModel.create({
-        id: uploadResponse.fileId,
-        workId: uuid,
-        imageUrl: uploadResponse.url,
-      });
-    } else {
-      // Create a placeholder image entry if no file is provided
-      await imagesModel.create({
-        id: uuid, // You can use the work ID or some other identifier here
-        workId: uuid,
-        imageUrl: null, // No URL since no image is provided
-      });
     }
-    
-    // Create the work entry with imageId set to the appropriate value
-    const works = await worksModel.create({
-      id: uuid,
-      name: name,
-      description: description,
-      startDate,
-      endDate,
-      imageId: fileData ? uploadResponse.fileId : uuid, // Set to uuid if no file
+
+    const works = await db.sequelize.transaction(async (transaction) => {
+      const work = await worksModel.create(
+        {
+          id: uuid,
+          name,
+          position,
+          workStatusId,
+          description,
+          url,
+          startDate,
+          endDate,
+          isActive,
+          sortOrder,
+          isShow,
+        },
+        { transaction }
+      );
+
+      if (fileData) {
+        // works and work_images reference each other, so link the image last
+        const image = await imagesModel.create(
+          {
+            id: crypto.randomUUID(),
+            workId: uuid,
+            imageUrl: uploadResponse.url,
+            imageId: uploadResponse.fileId,
+          },
+          { transaction }
+        );
+        await work.update({ imageId: image.id }, { transaction });
+      }
+      return work;
     });
 
     res.json({

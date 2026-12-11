@@ -3,7 +3,6 @@ const db = require("../../models");
 const bcrypt = require("bcrypt");
 
 const usersModel = db.users;
-const imagesModel = db.images;
 
 const addUserController = async (req, res) => {
   // const { name, description } = req.body;
@@ -23,6 +22,8 @@ const addUserController = async (req, res) => {
     username: username,
     email: email,
     password: hashedPassword,
+    userTypeId: "usr-type-regular",
+    loginTypeId: "login-type-credentials",
   };
 
   const usernameCount = await usersModel.count({ where: { username } });
@@ -61,7 +62,7 @@ const addUserController = async (req, res) => {
   }
 
   try {
-    let uploadResponse = { fileId: uuid, url: null };
+    let uploadResponse = { fileId: null, url: null };
 
     if (fileData) {
       uploadResponse = await imageKitApi.files.upload({
@@ -78,21 +79,31 @@ const addUserController = async (req, res) => {
       });
     }
 
-    const users = await usersModel.create({
-      ...data,
-      imageId: uploadResponse.fileId,
-    });
-    const image = await imagesModel.create({
-      id: uploadResponse.fileId,
-      workId: users.id,
-      imageUrl: uploadResponse.url,
+    const users = await db.sequelize.transaction(async (transaction) => {
+      const created = await usersModel.create(data, { transaction });
+      await db.user_usernames.create(
+        { id: crypto.randomUUID(), userId: uuid, username },
+        { transaction }
+      );
+      if (fileData) {
+        await db.user_images.create(
+          {
+            id: crypto.randomUUID(),
+            userId: uuid,
+            imageUrl: uploadResponse.url,
+            imageId: uploadResponse.fileId,
+          },
+          { transaction }
+        );
+      }
+      return created;
     });
     const { password: _hash, ...user } = users.dataValues;
 
     res.json({
       status: 200,
       message: "success",
-      data: { ...image.dataValues, ...user },
+      data: { ...user, imageUrl: uploadResponse.url },
     });
   } catch (error) {
     res.status(500).json({ error: "Internal Server Error: " + error });

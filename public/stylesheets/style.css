@@ -6,3 +6,12 @@ body {
 a {
   color: #00B7FF;
 }
+
+th, td {
+  padding: 6px 24px 6px 0;
+  text-align: left;
+}
+
+pre {
+  overflow-x: auto;
+}

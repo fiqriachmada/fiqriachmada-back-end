@@ -2,7 +2,7 @@ const imageKitApi = require("../../configs/imageKitApi");
 const db = require("../../models");
 
 const worksModel = db.works;
-const imagesModel = db.images;
+const imagesModel = db.work_images;
 
 const deleteWorkByIdController = async (req, res) => {
   const id = req.params.id;
@@ -31,27 +31,24 @@ const deleteWorkByIdController = async (req, res) => {
       });
     }
 
-    // Find the associated image if exists
-    const image = await imagesModel.findOne({
+    const images = await imagesModel.findAll({
       where: { workId: id },
       transaction,
     });
 
-    if (image.imageUrl) {
-      // Delete the image from ImageKit
-      await imageKitApi.files.delete(image.id);
-    }
-    // Remove the image record from the database
-    await imagesModel.destroy({
-      where: { id: image.id },
-      transaction,
-    });
+    // works and work_images reference each other, so unlink before deleting
+    await work.update({ imageId: null }, { transaction });
+    await imagesModel.destroy({ where: { workId: id }, transaction });
+    // The DB runs with foreign_key_checks off, so ON DELETE CASCADE does not fire
+    await db.sequelize
+      .getQueryInterface()
+      .bulkDelete("work_projects", { work_id: id }, { transaction });
+    await work.destroy({ transaction });
 
-    // Delete the work record
-    await worksModel.destroy({
-      where: { id: id },
-      transaction,
-    });
+    // Delete the files last, so a failed query keeps them
+    for (const image of images) {
+      if (image.imageId) await imageKitApi.files.delete(image.imageId);
+    }
 
     await transaction.commit();
 

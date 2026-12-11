@@ -6,7 +6,6 @@ const loginUserController = async (req, res) => {
   const { username, email, password } = req.body;
 
   const usersModel = db.users;
-  const imageModel = db.images;
 
   const secretKey = process.env.JWT_SECRET_KEY;
 
@@ -22,7 +21,8 @@ const loginUserController = async (req, res) => {
     user = await usersModel.findOne({ where: { email } });
   }
 
-  if (!user) {
+  // OAuth users have no password
+  if (!user || !user.isActive || !user.password) {
     return res
       .status(401)
       .json({ message: "Invalid username or email or password" });

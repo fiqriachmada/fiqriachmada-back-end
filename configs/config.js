@@ -6,7 +6,6 @@ module.exports = {
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    url: process.env.DB_URL,
     host: process.env.DB_HOST,
     dialect: "mysql",
     imageKitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
@@ -21,7 +20,6 @@ module.exports = {
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    url: process.env.DB_URL,
     host: process.env.DB_HOST,
     dialect: "mysql",
     imageKitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
@@ -36,7 +34,6 @@ module.exports = {
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    url: process.env.DB_URL,
     host: process.env.DB_HOST,
     dialect: "mysql",
 

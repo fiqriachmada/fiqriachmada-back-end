@@ -5,28 +5,38 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const jwt = require("jsonwebtoken");
 const app = require("../app");
+const db = require("../models");
+const protectedRouter = require("../routes/protected");
 
-test("work writes and user creation require a valid token", async (t) => {
+const admin = { isActive: true, userTypeId: "usr-type-super-admin" };
+const users = {
+  admin,
+  inactive: { ...admin, isActive: false },
+  regular: { isActive: true, userTypeId: "usr-type-regular" },
+};
+
+test("protected routes are POST only and need an active super admin", async (t) => {
+  t.mock.method(db.users, "findByPk", async (id) => users[id] || null);
   const server = app.listen(0);
   t.after(() => server.close());
-  const base = `http://127.0.0.1:${server.address().port}/api`;
-  const status = async (method, path, token) => {
-    const headers = token ? { authorization: `Bearer ${token}` } : {};
-    return (await fetch(base + path, { method, headers })).status;
+  const base = `http://127.0.0.1:${server.address().port}/api/protected`;
+  const status = async (path, id, secret = "test-secret") => {
+    const headers = id
+      ? { authorization: `Bearer ${jwt.sign({ id }, secret)}` }
+      : {};
+    return (await fetch(base + path, { method: "POST", headers })).status;
   };
-  const forged = jwt.sign({ id: "1" }, "wrong-secret");
-  const valid = jwt.sign({ id: "1" }, "test-secret");
 
-  for (const [method, path] of [
-    ["POST", "/work"],
-    ["PUT", "/work/1"],
-    ["DELETE", "/work/1"],
-    ["POST", "/user"],
-  ]) {
-    assert.equal(await status(method, path), 401);
-    assert.equal(await status(method, path, forged), 403);
+  const routes = protectedRouter.stack.filter((layer) => layer.route);
+  assert.ok(routes.length > 0);
+  for (const { route } of routes) {
+    assert.deepEqual(Object.keys(route.methods), ["post"]);
+    assert.equal(await status(route.path), 401);
+    assert.equal(await status(route.path, "admin", "wrong-secret"), 403);
+    for (const id of ["regular", "inactive", "deleted"]) {
+      assert.equal(await status(route.path, id), 403);
+    }
   }
   // 400 = passed auth, stopped by name validation before touching the DB
-  assert.equal(await status("POST", "/work", valid), 400);
-  assert.equal(await status("PUT", "/work/1", valid), 400);
+  assert.equal(await status("/work/add", "admin"), 400);
 });

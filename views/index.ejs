@@ -1,11 +1,44 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= title %></title>
     <link rel="stylesheet" href="/stylesheets/style.css">
   </head>
   <body>
     <h1><%= title %></h1>
-    <p>Welcome to <%= title %></p>
+
+    <h2>Route</h2>
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Path</th><th>Akses</th></tr>
+      </thead>
+      <tbody>
+        <% for (const { method, path, isProtected } of routes) { %>
+        <tr>
+          <td><%= method %></td>
+          <td>
+            <% if (method === "GET" && !path.includes(":")) { %>
+            <a href="<%= path %>"><%= path %></a>
+            <% } else { %>
+            <%= path %>
+            <% } %>
+          </td>
+          <td><%= isProtected ? "Admin, pakai token" : "Siapa saja" %></td>
+        </tr>
+        <% } %>
+      </tbody>
+    </table>
+
+    <h2>Cara akses</h2>
+    <p><strong>Route GET:</strong> buka langsung di browser. Ganti <code>:id</code> dengan ID work.</p>
+    <p><strong>Route admin:</strong> login dulu, lalu kirim <code>data.token</code> dari responsnya di header <code>Authorization</code>. Token berlaku 1 jam.</p>
+    <pre>curl -X POST <%= baseUrl %>/api/public/user/login -H "Content-Type: application/json" -d '{"username":"...","password":"..."}'
+
+curl -X POST <%= baseUrl %>/api/protected/work/list -H "Authorization: Bearer ..."</pre>
+    <p><strong>Isi work:</strong> <code>name</code> (wajib), <code>position</code>, <code>workStatusId</code>, <code>description</code>, <code>url</code>, <code>startDate</code>, <code>endDate</code>, <code>isActive</code>, <code>sortOrder</code>, <code>isShow</code>, <code>image</code>.</p>
+    <p><strong>Isi user:</strong> <code>username</code>, <code>email</code>, <code>password</code> (ketiganya wajib), <code>image</code>.</p>
+    <p>Kirim sebagai JSON, atau <code>multipart/form-data</code> kalau ada <code>image</code>.</p>
   </body>
 </html>

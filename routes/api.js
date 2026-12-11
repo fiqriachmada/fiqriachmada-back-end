@@ -1,14 +1,14 @@
 var express = require("express");
 var cors = require("cors");
 
-const workRouter = require("./works/workRouter");
-const userRouter = require("./users/userRouter");
-// const db = require('./../models/index')
+const publicRouter = require("./public");
+const protectedRouter = require("./protected");
+
 var api = express();
 
-api.use(cors())
+api.use(cors());
 
-api.use(workRouter);
-api.use(userRouter);
+api.use("/public", publicRouter);
+api.use("/protected", protectedRouter);
 
 module.exports = api;

@@ -7,6 +7,7 @@
 var app = require("../app");
 var debug = require("debug")("fiqriachmada-back-end:server");
 var http = require("http");
+const listRoutes = require("../configs/listRoutes");
 
 /**
  * Get port from environment and store in Express.
@@ -85,19 +86,7 @@ function onListening() {
   debug("Listening on " + bind);
 
   if (typeof addr === "string") return;
-  // shortcut: manual list because Express 5 does not expose mount paths, update it when routes change
-  const routes = [
-    ["GET", "/"],
-    ["GET", "/users"],
-    ["POST", "/api/user/login"],
-    ["POST", "/api/user"],
-    ["GET", "/api/work"],
-    ["GET", "/api/work/:id"],
-    ["POST", "/api/work"],
-    ["PUT", "/api/work/:id"],
-    ["DELETE", "/api/work/:id"],
-  ];
-  routes.forEach(([method, path]) =>
-    console.log(`[${method}] - http://localhost:${addr.port}${path}`)
-  );
+  for (const { method, path } of listRoutes()) {
+    console.log(`[${method}] - http://localhost:${addr.port}${path}`);
+  }
 }
